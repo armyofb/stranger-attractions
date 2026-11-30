@@ -4,8 +4,8 @@
 // the event data changes (ISO 8601 with timezone offset).
 // ============================================================
 
-const LAST_UPDATED = "2026-11-20T17:01:09-05:00";
-const LAST_CHECKED = "2026-11-29T17:01:00-05:00";
+const LAST_UPDATED = "2026-11-30T09:01:18-05:00";
+const LAST_CHECKED = "2026-11-30T09:01:18-05:00";
 
 // ============================================================
 // To add a show: copy a block below, update the fields, and
@@ -14,21 +14,6 @@ const LAST_CHECKED = "2026-11-29T17:01:00-05:00";
 // ============================================================
 
 const EVENTS = [
-  {
-    headliner: "ALL HALLOWS EVE: GOTH COSTUME AND DANCE PARTY",
-    support: ["Sacred Skin", "Aux Animaux"],
-    date: "2026-10-30",
-    venue: "Black Circle",
-    address: "2201 E 46th St, Indianapolis, IN 46205",
-    doors: "8:00 PM",
-    show: "8:00 PM",
-    price: "$20",
-    age: "All Ages",
-    tickets: "https://www.skeletix.com/4837-all-hallows-eve-goth-costume-and-dance-par/",
-    facebook: "",
-    poster: "assets/posters/all-hallows-eve-goth-costume-and-dance-party.jpg",
-    tag: ""
-  },
   {
     headliner: "MOTHER OF GRAVES RECORD RELEASE SHOW",
     support: ["Veilcaste", "Avernus", "The Secrecy"],
