@@ -50,7 +50,8 @@
           <span class="d-day">${e.when.getDate()}</span>
           <span class="d-dow">${DOWS[e.when.getDay()]}</span>
         </span>
-        ${badge}`;
+        ${badge}
+        ${e.soldOut ? '<span class="card-soldout">Sold Out</span>' : ""}`;
 
     return `
     <article class="card">
@@ -68,7 +69,9 @@
           ${e.age ? `<span>${esc(e.age)}</span>` : ""}
         </div>
         <div class="card-actions">
-          ${e.tickets
+          ${e.soldOut
+            ? `<span class="btn-soldout">Sold Out</span>`
+            : e.tickets
             ? `<a class="btn-tickets" href="${esc(e.tickets)}" target="_blank" rel="noopener">Get Tickets</a>`
             : e.facebook
               ? `<a class="btn-tickets" href="${esc(e.facebook)}" target="_blank" rel="noopener">Event Info</a>`
@@ -117,7 +120,7 @@
           "url": e.tickets || e.facebook || SITE + "/",
           "price": (e.price || "").replace("$", ""),
           "priceCurrency": "USD",
-          "availability": "https://schema.org/InStock"
+          "availability": e.soldOut ? "https://schema.org/SoldOut" : "https://schema.org/InStock"
         }
       }))
     ]

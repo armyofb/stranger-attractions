@@ -98,11 +98,18 @@ def event_date(hit):
     return None
 
 
+MAX_HEADLINER = 60   # anything longer is a paragraph, not a band name
+
+
 def derive_headliner(hit):
     """Skeletix titles are unreliable (sometimes just 'Stranger Attractions Presents'),
-    so prefer the description, which reads 'X Presents HEADLINER with ACTS at VENUE'."""
+    so prefer the description, which reads 'X Presents HEADLINER with ACTS at VENUE'.
+    Only its first line counts: some descriptions run straight on into the ticket
+    terms with no " at " to split on (Dec 2026, KNOLL)."""
+    venue = ((hit.get("venue") or {}).get("name") or "").strip()
     for source in (hit.get("description") or "", hit.get("title") or ""):
-        text = source.strip()
+        text = re.split(r"<br\s*/?>|\n", source, maxsplit=1, flags=re.I)[0]
+        text = re.sub(r"<[^>]+>", " ", text).strip()
         if not text:
             continue
         m = re.search(r"stranger\s+attractions[^:]{0,40}?presents\s*:?\s*", text, re.I)
@@ -114,7 +121,13 @@ def derive_headliner(hit):
         text = re.split(r"\s+at\s+", text, flags=re.I)[0]
         text = re.sub(r"\(.*?\)", "", text)
         text = text.strip(" !?.,:;-–—")
-        if text:
+        if venue:   # "KNOLL and more Black Circle!" -> "KNOLL and more"
+            text = re.sub(rf"[\s,@-]*{re.escape(venue)}\s*$", "", text, flags=re.I).strip(" !?.,:;-–—")
+        # "An Intimate Evening with X": the split above leaves the lead-in, not the act
+        if re.fullmatch(r"an?\s+(?:intimate\s+)?(?:evening|night)", text, re.I):
+            m = re.search(r"\s(?:with|w/)\s+(.+?)(?:\s+at\s+|$)", source.split("<")[0], re.I)
+            text = m.group(1).strip(" !?.,:;-–—") if m else text
+        if text and len(text) <= MAX_HEADLINER:
             return text.upper()
     return None
 
@@ -423,6 +436,32 @@ def merge_facebook(entries, skeletix_added, today, args):
     return auto, review
 
 
+def ticket_page_state(url):
+    """'sold_out', 'gone' or 'unknown' for a Skeletix ticket page. Skeletix drops
+    sold-out shows from its search index, so 'missing from the index' alone is
+    not a cancellation (Dec 2026: Porcelain had sold out, not been cancelled)."""
+    try:
+        req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 (stranger-attractions refresher)"})
+        with urllib.request.urlopen(req, timeout=20) as resp:
+            page = resp.read().decode("utf-8", "replace")
+    except urllib.error.HTTPError as exc:
+        return "gone" if exc.code in (404, 410) else "unknown"
+    except Exception:
+        return "unknown"
+    if re.search(r"\bsold\s*out\b", page, re.I):
+        return "sold_out"
+    if not re.search(r"<title>[^<]*skeletix", page, re.I):
+        return "gone"
+    return "unknown"
+
+
+def set_sold_out(entry, sold_out):
+    entry = re.sub(r",?\s*\n\s*soldOut:\s*true", "", entry)
+    if sold_out:
+        entry = re.sub(r'(\n(\s*)tag:\s*"[^"]*")', r"\1,\n\2soldOut: true", entry, count=1)
+    return entry
+
+
 def git(*args, check=True):
     proc = subprocess.run(
         ["git"] + list(args),
@@ -507,6 +546,35 @@ def main():
             except OSError:
                 pass
 
+    # Listed shows that dropped out of the Skeletix index: sold out (mark it) or
+    # pulled (log it for a human; never delete a future show automatically).
+    listed_ids = {str(h.get("event_id") or "") for h in hits}
+    sold_changes = 0
+    for i, entry in enumerate(kept):
+        eid = entry_event_id(entry)
+        d = entry_field(entry, "date")
+        if not eid or not d or d < today.isoformat():
+            continue
+        is_sold = bool(re.search(r"soldOut:\s*true", entry))
+        name = entry_field(entry, "headliner")
+        if eid in listed_ids:
+            if is_sold:
+                log(f"  ~ back on sale: {name} ({d}) - clearing SOLD OUT")
+                kept[i] = set_sold_out(entry, False)
+                sold_changes += 1
+            continue
+        if is_sold:
+            continue
+        state = ticket_page_state(entry_field(entry, "tickets"))
+        if state == "sold_out":
+            log(f"  * SOLD OUT: {name} ({d}) - marking it on the site")
+            kept[i] = set_sold_out(entry, True)
+            sold_changes += 1
+        elif state == "gone":
+            log(f"  ! GONE from Skeletix: {name} ({d}) [{eid}] - cancelled? check and remove by hand")
+        else:
+            log(f"  ? not in the Skeletix index: {name} ({d}) [{eid}] - ticket page unclear, left as is")
+
     # Facebook-only shows (door-only, no Skeletix listing) picked up by fb_scan.py
     fb_added, fb_review = merge_facebook(entries, added, today, args)
     added.extend(fb_added)
@@ -529,12 +597,12 @@ def main():
         for date, venue, title, eid in sorted(maybe):
             log(f"      {date} | {venue} | {title} [{eid}]")
 
-    changed = bool(added or pruned)
+    changed = bool(added or pruned or sold_changes)
     if not changed:
         log("no show changes")
 
     if args.dry_run:
-        log(f"[dry-run] would add {len(added)}, prune {len(pruned)}")
+        log(f"[dry-run] would add {len(added)}, prune {len(pruned)}, update sold-out on {sold_changes}")
         log("=== refresh done ===")
         flush_log()
         return 0

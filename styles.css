@@ -334,6 +334,38 @@ main { max-width: 1200px; margin: 0 auto; padding: 0 1.25rem; }
 }
 .btn-tickets:hover { background: var(--accent-hot); text-decoration: none; }
 
+/* sold out: a stamp across the poster and a dead button (set by the refresher
+   when a show drops out of Skeletix's index and its ticket page says SOLD OUT) */
+.card-soldout {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%) rotate(-12deg);
+  border: 3px solid var(--accent-hot);
+  color: var(--accent-hot);
+  background: rgba(0, 0, 0, 0.72);
+  font-family: var(--font-head);
+  font-weight: 700;
+  font-size: 1.5rem;
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+  padding: 0.35rem 0.9rem;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.btn-soldout {
+  flex: 1;
+  text-align: center;
+  border: 1px solid var(--accent-hot);
+  color: var(--accent-hot);
+  font-family: var(--font-head);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  font-size: 0.88rem;
+  padding: 0.65rem 0.5rem;
+}
+
 .btn-door {
   flex: 1;
   text-align: center;

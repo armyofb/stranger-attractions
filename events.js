@@ -4,8 +4,8 @@
 // the event data changes (ISO 8601 with timezone offset).
 // ============================================================
 
-const LAST_UPDATED = "2026-11-30T09:01:18-05:00";
-const LAST_CHECKED = "2026-12-02T09:01:08-05:00";
+const LAST_UPDATED = "2026-12-02T14:49:12-05:00";
+const LAST_CHECKED = "2026-12-02T14:49:12-05:00";
 
 // ============================================================
 // To add a show: copy a block below, update the fields, and
@@ -102,7 +102,8 @@ const EVENTS = [
     tickets: "https://www.skeletix.com/4862-stranger-attractions-presents-porcelain/",
     facebook: "",
     poster: "assets/posters/porcelain.jpg",
-    tag: ""
+    tag: "",
+    soldOut: true
   },
   {
     headliner: "DECEASED",
@@ -120,8 +121,8 @@ const EVENTS = [
     tag: ""
   },
   {
-    headliner: "AN INTIMATE EVENING",
-    support: ["Bo Daddy Harris"],
+    headliner: "BO DADDY HARRIS",
+    support: [],
     date: "2027-01-16",
     venue: "Black Circle",
     address: "2201 E 46th St, Indianapolis, IN 46205",
@@ -132,6 +133,21 @@ const EVENTS = [
     tickets: "https://www.skeletix.com/4885-stranger-attractions-presents-an-intimate-e/",
     facebook: "",
     poster: "assets/posters/an-intimate-evening.jpg",
+    tag: "An Intimate Evening"
+  },
+  {
+    headliner: "KNOLL AND MORE",
+    support: [],
+    date: "2027-02-25",
+    venue: "Black Circle",
+    address: "2201 E 46th St, Indianapolis, IN 46205",
+    doors: "7:00 PM",
+    show: "8:00 PM",
+    price: "$19",
+    age: "All Ages",
+    tickets: "https://www.skeletix.com/4963-stranger-attractions-presents-knoll-bla/",
+    facebook: "",
+    poster: "assets/posters/knoll-and-more.jpg",
     tag: ""
   },
   {
