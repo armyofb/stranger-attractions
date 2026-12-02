@@ -1,0 +1,4 @@
+# Shows that were cancelled. The refresher never adds these back, from Skeletix
+# or Facebook, even if a listing for them reappears. One per line:
+#   YYYY-MM-DD | Venue | HEADLINER
+2026-12-13 | Black Circle | PORCELAIN

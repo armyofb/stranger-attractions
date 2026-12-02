@@ -375,10 +375,14 @@ def merge_facebook(entries, skeletix_added, today, args):
         known.add((norm_name(entry_field(entry, "headliner")), entry_field(entry, "date")))
         slots.add((entry_field(entry, "date"), norm_name(entry_field(entry, "venue"))))
 
+    cancelled = load_cancelled()
     auto, review = [], []
     for cand in payload.get("candidates") or []:
         key = (norm_name(cand.get("headliner")), cand.get("date") or "")
         if key in known:
+            continue
+        if is_cancelled(cancelled, cand.get("date") or "", cand.get("venue") or "", cand.get("headliner") or ""):
+            log(f"  skipped (cancelled.txt): {cand.get('headliner')} - {cand.get('date')} @ {cand.get('venue')}")
             continue
         # One venue cannot host two different shows on the same night. Facebook
         # prose describing a show we already have from Skeletix parses to a
@@ -436,10 +440,37 @@ def merge_facebook(entries, skeletix_added, today, args):
     return auto, review
 
 
+CANCELLED_TXT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "cancelled.txt")
+
+
+def load_cancelled():
+    """(date, venue) slots and (headliner, date) pairs from tools/cancelled.txt."""
+    slots, names = set(), set()
+    try:
+        with open(CANCELLED_TXT, "r", encoding="utf-8") as fh:
+            for line in fh:
+                parts = [x.strip() for x in line.split("|")]
+                if line.lstrip().startswith("#") or len(parts) < 3:
+                    continue
+                date, venue, name = parts[:3]
+                slots.add((date, norm_name(venue)))
+                names.add((norm_name(name), date))
+    except OSError:
+        pass
+    return slots, names
+
+
+def is_cancelled(cancelled, date, venue, name):
+    slots, names = cancelled
+    return (date, norm_name(venue)) in slots or (norm_name(name), date) in names
+
+
 def ticket_page_state(url):
     """'sold_out', 'gone' or 'unknown' for a Skeletix ticket page. Skeletix drops
     sold-out shows from its search index, so 'missing from the index' alone is
-    not a cancellation (Dec 2026: Porcelain had sold out, not been cancelled)."""
+    not a cancellation. But a SOLD OUT page is not proof the show is on either:
+    Porcelain (Dec 2026) read SOLD OUT on Skeletix and turned out to be cancelled,
+    so the log asks a human to confirm."""
     try:
         req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 (stranger-attractions refresher)"})
         with urllib.request.urlopen(req, timeout=20) as resp:
@@ -502,6 +533,7 @@ def main():
     log(f"Skeletix index returned {len(hits)} events for '{PROMOTER_QUERY}'")
 
     today = dt.date.today()
+    cancelled = load_cancelled()
     added = []
     for hit in hits:
         eid = str(hit.get("event_id") or "")
@@ -517,6 +549,9 @@ def main():
         ev = hit_to_event(hit)
         if not ev:
             log(f"  ? could not parse event {eid}: {hit.get('title','')[:60]}")
+            continue
+        if is_cancelled(cancelled, ev["date"], ev["venue"], ev["headliner"]):
+            log(f"  skipped (cancelled.txt): {ev['headliner']} - {ev['date']} @ {ev['venue']}")
             continue
         log(f"  + NEW: {ev['headliner']} — {ev['date']} @ {ev['venue']} ({ev['age']}, {ev['price']})")
         download_poster(ev["poster_url"], os.path.join(REPO, ev["poster"].replace("/", os.sep)), args.dry_run)
@@ -567,7 +602,8 @@ def main():
             continue
         state = ticket_page_state(entry_field(entry, "tickets"))
         if state == "sold_out":
-            log(f"  * SOLD OUT: {name} ({d}) - marking it on the site")
+            log(f"  * SOLD OUT on Skeletix: {name} ({d}) - marked sold out; "
+                f"confirm it isn't cancelled (Skeletix shows cancelled events as sold out too)")
             kept[i] = set_sold_out(entry, True)
             sold_changes += 1
         elif state == "gone":

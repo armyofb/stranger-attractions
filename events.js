@@ -4,7 +4,7 @@
 // the event data changes (ISO 8601 with timezone offset).
 // ============================================================
 
-const LAST_UPDATED = "2026-12-02T14:49:12-05:00";
+const LAST_UPDATED = "2026-12-02T14:55:42-05:00";
 const LAST_CHECKED = "2026-12-02T14:49:12-05:00";
 
 // ============================================================
@@ -88,22 +88,6 @@ const EVENTS = [
     facebook: "",
     poster: "",
     tag: ""
-  },
-  {
-    headliner: "PORCELAIN",
-    support: [],
-    date: "2026-12-13",
-    venue: "Black Circle",
-    address: "2201 E 46th St, Indianapolis, IN 46205",
-    doors: "6:00 PM",
-    show: "7:00 PM",
-    price: "$16",
-    age: "All Ages",
-    tickets: "https://www.skeletix.com/4862-stranger-attractions-presents-porcelain/",
-    facebook: "",
-    poster: "assets/posters/porcelain.jpg",
-    tag: "",
-    soldOut: true
   },
   {
     headliner: "DECEASED",
