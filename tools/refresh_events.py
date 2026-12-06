@@ -381,6 +381,15 @@ def merge_facebook(entries, skeletix_added, today, args):
         key = (norm_name(cand.get("headliner")), cand.get("date") or "")
         if key in known:
             continue
+        # Same band at the same venue already listed on another date: almost
+        # always the same announcement read with a different date (a post's
+        # own timestamp once published PLAGUEWIELDER a year late). A human
+        # decides; never publish a second copy automatically.
+        listed_on = sorted(d for (n, d) in known if n == key[0] and d != key[1]
+                           and (d, norm_name(cand.get("venue"))) in slots)
+        if listed_on:
+            review.append((cand, [f"already listed on {', '.join(listed_on)} - date disagrees"]))
+            continue
         if is_cancelled(cancelled, cand.get("date") or "", cand.get("venue") or "", cand.get("headliner") or ""):
             log(f"  skipped (cancelled.txt): {cand.get('headliner')} - {cand.get('date')} @ {cand.get('venue')}")
             continue

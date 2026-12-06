@@ -160,6 +160,23 @@ def find_venue(text):
     return None, None
 
 
+# Facebook stamps every post with when it was POSTED: "2w" while it's fresh,
+# then "20 November at 14:05" (or a bare "20 November" line) once it is about
+# two weeks old. Read as a show date, that becomes a phantom show a year out
+# (PLAGUEWIELDER, Dec 2026: the post for Dec 12 also published as Nov 20 2027).
+_M = "(?:" + MONTH_RE + r")[a-z]*\.?"
+POST_STAMP = re.compile(
+    r"\b\d{1,2}\s+" + _M + r"(?:\s+\d{4})?\s+at\s+\d{1,2}[:.]\d{2}\b"                     # 20 November at 14:05
+    r"|\b" + _M + r"\s+\d{1,2}(?:,?\s+\d{4})?\s+at\s+\d{1,2}[:.]\d{2}(?:\s*[ap]m)?"           # November 20 at 2:05 PM
+    r"|^[ \t]*(?:\d{1,2}\s+" + _M + r"|" + _M + r"\s+\d{1,2})(?:,?\s+\d{4})?[ \t]*$",           # a date alone on its line
+    re.I | re.M)
+
+
+def strip_post_stamps(text):
+    """Remove Facebook's 'posted on' timestamps so only dates in the post itself count."""
+    return POST_STAMP.sub(" ", text)
+
+
 def parse_date(text, today):
     """Pull a show date out of Facebook text. Returns ISO date or None.
 
@@ -464,7 +481,7 @@ def scan_posts(page):
                                       ("State Street Pub", "Black Circle", "Holy Ground")), body):
         window = body[max(0, match.start() - 250): match.start() + 450]
         venue, address = find_venue(window)
-        date = parse_date(window, today)
+        date = parse_date(strip_post_stamps(window), today)
         price = parse_price(window)
         if not venue or not date or not price:
             continue          # not an announcement, just a mention

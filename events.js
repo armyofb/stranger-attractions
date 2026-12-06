@@ -4,7 +4,7 @@
 // the event data changes (ISO 8601 with timezone offset).
 // ============================================================
 
-const LAST_UPDATED = "2026-12-04T17:01:18-05:00";
+const LAST_UPDATED = "2026-12-06T12:07:17-05:00";
 const LAST_CHECKED = "2026-12-06T09:01:11-05:00";
 
 // ============================================================
@@ -147,21 +147,6 @@ const EVENTS = [
     tickets: "https://www.skeletix.com/4928-stranger-attractions-presents-earth-tongue/",
     facebook: "",
     poster: "assets/posters/earth-tongue-more.jpg",
-    tag: ""
-  },
-  {
-    headliner: "PLAGUEWIELDER",
-    support: ["Symphony of Heaven"],
-    date: "2027-11-20",
-    venue: "State Street Pub",
-    address: "243 N State Ave, Indianapolis, IN 46201",
-    doors: "7:00 PM",
-    show: "",
-    price: "$15",
-    age: "21 & Over",
-    tickets: "",
-    facebook: "",
-    poster: "",
     tag: ""
   },
 ];
