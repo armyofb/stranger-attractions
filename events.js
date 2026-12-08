@@ -4,8 +4,8 @@
 // the event data changes (ISO 8601 with timezone offset).
 // ============================================================
 
-const LAST_UPDATED = "2026-12-06T12:07:17-05:00";
-const LAST_CHECKED = "2026-12-07T17:00:20-05:00";
+const LAST_UPDATED = "2026-12-08T09:00:25-05:00";
+const LAST_CHECKED = "2026-12-08T09:00:25-05:00";
 
 // ============================================================
 // To add a show: copy a block below, update the fields, and
@@ -132,6 +132,21 @@ const EVENTS = [
     tickets: "https://www.skeletix.com/4963-stranger-attractions-presents-knoll-bla/",
     facebook: "",
     poster: "assets/posters/knoll-and-more.jpg",
+    tag: ""
+  },
+  {
+    headliner: "CRYPTOPSY",
+    support: ["Crossspitter", "Fleshbore"],
+    date: "2027-03-18",
+    venue: "Black Circle",
+    address: "2201 E 46th St, Indianapolis, IN 46205",
+    doors: "7:00 PM",
+    show: "8:00 PM",
+    price: "$25",
+    age: "All Ages",
+    tickets: "https://www.skeletix.com/4975-stranger-attractions-presents-cryptopsy/",
+    facebook: "",
+    poster: "assets/posters/cryptopsy.jpg",
     tag: ""
   },
   {
