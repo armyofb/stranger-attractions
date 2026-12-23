@@ -4,8 +4,8 @@
 // the event data changes (ISO 8601 with timezone offset).
 // ============================================================
 
-const LAST_UPDATED = "2026-12-23T09:00:29-05:00";
-const LAST_CHECKED = "2026-12-23T09:00:29-05:00";
+const LAST_UPDATED = "2026-12-23T17:00:24-05:00";
+const LAST_CHECKED = "2026-12-23T17:00:24-05:00";
 
 // ============================================================
 // To add a show: copy a block below, update the fields, and
@@ -147,6 +147,21 @@ const EVENTS = [
     tickets: "https://www.skeletix.com/4975-stranger-attractions-presents-cryptopsy/",
     facebook: "",
     poster: "assets/posters/cryptopsy.jpg",
+    tag: ""
+  },
+  {
+    headliner: "AURELIO VOLTAIRE: THE MUSIC FOR MONSTERS TOUR",
+    support: [],
+    date: "2027-03-20",
+    venue: "Black Circle",
+    address: "2201 E 46th St, Indianapolis, IN 46205",
+    doors: "7:00 PM",
+    show: "8:00 PM",
+    price: "$25",
+    age: "All Ages",
+    tickets: "https://www.skeletix.com/5004-stranger-attractions-presents-aurelio-volta/",
+    facebook: "",
+    poster: "assets/posters/aurelio-voltaire-the-music-for-monsters-tour.jpg",
     tag: ""
   },
   {
