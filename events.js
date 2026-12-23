@@ -4,8 +4,8 @@
 // the event data changes (ISO 8601 with timezone offset).
 // ============================================================
 
-const LAST_UPDATED = "2026-12-22T09:00:30-05:00";
-const LAST_CHECKED = "2026-12-22T17:00:26-05:00";
+const LAST_UPDATED = "2026-12-23T09:00:29-05:00";
+const LAST_CHECKED = "2026-12-23T09:00:29-05:00";
 
 // ============================================================
 // To add a show: copy a block below, update the fields, and
@@ -117,6 +117,21 @@ const EVENTS = [
     tickets: "https://www.skeletix.com/4963-stranger-attractions-presents-knoll-bla/",
     facebook: "",
     poster: "assets/posters/knoll-and-more.jpg",
+    tag: ""
+  },
+  {
+    headliner: "ORBITAL GATE",
+    support: ["Bonginator", "Four Wheel Drive", "Cave Dweller", "Cut by Shards"],
+    date: "2027-03-10",
+    venue: "Black Circle",
+    address: "2201 E 46th St, Indianapolis, IN 46205",
+    doors: "6:30 PM",
+    show: "7:00 PM",
+    price: "$16",
+    age: "All Ages",
+    tickets: "https://www.skeletix.com/5003-stranger-attractions-presents-orbital-gate/",
+    facebook: "",
+    poster: "assets/posters/orbital-gate.jpg",
     tag: ""
   },
   {
